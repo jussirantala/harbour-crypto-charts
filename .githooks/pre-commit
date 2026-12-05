@@ -1,0 +1,38 @@
+#!/bin/sh
+# Runs the tests before every commit; a failure blocks the commit.
+#  - JavaScript tests (node --test) for the QML helpers
+#  - C++ unit tests (QtTest) when qmake and the QtTest headers are available; on the
+#    phone they are not, so these are skipped there (CI and tools/build-on-jaska.sh run them)
+#  - syntax check of the shell scripts
+# Tests run on the working tree, not only on the staged changes.
+# Install once per clone:  git config core.hooksPath .githooks
+# Skip in an emergency with:  git commit --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+status=0
+
+for s in tools/*.sh .githooks/*; do
+    sh -n "$s" || { echo "pre-commit: syntax error in $s" >&2; status=1; }
+done
+
+NODE=$(command -v node || { [ -x "$HOME/.local/opt/node/bin/node" ] && echo "$HOME/.local/opt/node/bin/node"; })
+if [ -n "$NODE" ]; then
+    "$NODE" --test --test-reporter=dot "tests/*.test.js" \
+        || { echo "pre-commit: JavaScript tests failed" >&2; status=1; }
+else
+    echo "pre-commit: node not found, skipping the JavaScript tests (CI runs them)" >&2
+fi
+
+QMAKE=$(command -v qmake-qt5 || command -v qmake)
+if [ -n "$QMAKE" ] && [ -e "$("$QMAKE" -query QT_INSTALL_HEADERS)/QtTest/QtTest" ]; then
+    dir=$(mktemp -d)
+    if (cd "$dir" && "$QMAKE" "$OLDPWD/tests/tests.pro" >/dev/null && make -s -j4 >/dev/null 2>&1 \
+            && ./tst_kraken -silent); then :; else
+        echo "pre-commit: C++ unit tests failed" >&2; status=1
+    fi
+    rm -rf "$dir"
+else
+    echo "pre-commit: qmake with QtTest not found, skipping the C++ tests (CI runs them)" >&2
+fi
+
+[ "$status" -eq 0 ] || echo "pre-commit: commit blocked" >&2
+exit "$status"
