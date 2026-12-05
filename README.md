@@ -1,0 +1,55 @@
+# BTCfish
+
+Bitcoin price (BTC/USD) and candlestick chart for Sailfish OS, from
+[Kraken](https://www.kraken.com/)'s public market data API. No account or API key.
+
+<img src="docs/screenshot.jpg" alt="BTCfish main page" width="300">
+
+- **Live while open:** price, 24 h change, high and low, and candles stream over Kraken's
+  WebSocket API.
+- **Time frames:** 1 min, 5 min, 15 min, 1 h, 4 h and 1 day, with 15 to 240 candles shown.
+- **Cover:** the last 15 one-minute candles. When the app is in the background it polls
+  Kraken's REST API once a minute instead of keeping a WebSocket open.
+
+Not affiliated with Kraken. Not financial advice.
+
+## Install
+
+Download the RPM for your phone (`aarch64` for most current devices, `armv7hl` for older
+32-bit ones) from the [latest release](https://github.com/jussirantala/harbour-btcfish/releases/latest)
+and install it, for example:
+
+```sh
+devel-su pkcon install-local harbour-btcfish-*.aarch64.rpm
+```
+
+Needs Sailfish OS 4.6 or newer.
+
+## Build
+
+C++ (Qt 5.6) and QML. The RPM is built in the Sailfish OS Platform SDK, using the Docker
+images by [coderus](https://hub.docker.com/u/coderus):
+
+```sh
+docker run --rm --privileged -v "$PWD:/share" coderus/sailfishos-platform-sdk-aarch64:4.6.0.13 \
+    /bin/bash /share/tools/sdk-build.sh /share /share/output SailfishOS-4.6.0.13-aarch64
+```
+
+`tools/sdk-build.sh` runs the unit tests and then `rpmbuild`; the RPM ends up in `output/`
+(make that directory writable for the container's user first). `tools/build-on-jaska.sh`
+does the same on a remote Docker host over SSH.
+
+## Tests
+
+```sh
+node --test "tests/*.test.js"                                     # QML formatting helpers
+cd tests && qmake && make && ./tst_kraken                        # Kraken parsing (QtCore only)
+```
+
+Enable the git hooks once per clone with `git config core.hooksPath .githooks`: the
+pre-commit hook runs the tests, and the commit-msg hook checks for
+[Conventional Commits](https://www.conventionalcommits.org/).
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE)
