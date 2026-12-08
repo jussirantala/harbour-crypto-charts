@@ -1,9 +1,9 @@
-Name:       harbour-btcfish
+Name:       harbour-btc-chart
 Summary:    Live BTC/USD candles from Kraken
 Version:    0.1.0
 Release:    1
 License:    PolyForm-Noncommercial-1.0.0
-URL:        https://github.com/jussirantala/harbour-btcfish
+URL:        https://github.com/jussirantala/harbour-btc-chart
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   qt5-qtwebsockets

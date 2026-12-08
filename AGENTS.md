@@ -30,6 +30,6 @@ The device's Qt WebSockets is 5.5: no `QWebSocket::open(QNetworkRequest)`.
 
 ## Release
 
-Bump `Version:` in `rpm/harbour-btcfish.spec`, commit, then push a `v<version>` tag.
+Bump `Version:` in `rpm/harbour-btc-chart.spec`, commit, then push a `v<version>` tag.
 CI builds the aarch64 and armv7hl RPMs against SFOS 4.6.0.13 and attaches them to the
 GitHub release. Release tags are protected: they cannot be moved or deleted.

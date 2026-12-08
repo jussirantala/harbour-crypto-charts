@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BTC Chart
+Comment=Live BTC/USD candles from Kraken
+Icon=harbour-btc-chart
+Exec=harbour-btc-chart
+Categories=Finance;
+
+[X-Sailjail]
+Permissions=Internet
+OrganizationName=harbour-btc-chart
+ApplicationName=harbour-btc-chart
