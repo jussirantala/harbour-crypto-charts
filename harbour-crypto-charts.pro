@@ -3,6 +3,10 @@ TARGET = harbour-crypto-charts
 CONFIG += sailfishapp sailfishapp_i18n c++11
 QT += network websockets
 
+# the version comes from the spec, for the User-Agent
+APP_VERSION = $$system(sed -n 's/^Version:[[:space:]]*//p' $$PWD/rpm/harbour-crypto-charts.spec)
+!isEmpty(APP_VERSION): DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
+
 TRANSLATIONS += translations/$${TARGET}-fi.ts
 
 SOURCES += src/main.cpp src/pricefeed.cpp src/kraken.cpp
