@@ -3,6 +3,7 @@ Type=Application
 Name=Crypto Charts
 Name[fi]=Kryptokaaviot
 Comment=Crypto price charts from Kraken
+Comment[fi]=Kryptovaluuttojen hintakaaviot Krakenista
 Icon=harbour-crypto-charts
 Exec=harbour-crypto-charts
 X-Nemo-Application-Type=silica-qt5
