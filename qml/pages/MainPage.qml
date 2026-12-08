@@ -61,7 +61,7 @@ Page {
                 color: Theme.highlightColor
                 wrapMode: Text.Wrap
                 Timer {
-                    running: feed.notice !== ""
+                    running: feed.notice !== "" && Qt.application.active
                     interval: 10000
                     onTriggered: feed.clearNotice()
                 }
@@ -119,6 +119,9 @@ Page {
                 }
                 Label {
                     anchors.right: parent.right
+                    width: Math.min(implicitWidth, parent.width - statusRow.width - Theme.paddingMedium)
+                    horizontalAlignment: Text.AlignRight
+                    truncationMode: TruncationMode.Fade
                     visible: feed.hasTicker
                     text: qsTr("L %1  H %2").arg(F.price(feed.low24, feed.decimals)).arg(F.price(feed.high24, feed.decimals))
                     font.pixelSize: Theme.fontSizeExtraSmall
