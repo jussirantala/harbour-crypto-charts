@@ -67,7 +67,7 @@
     <message>
         <location filename="../qml/pages/MainPage.qml" line="34"/>
         <source>Select pair</source>
-        <translation>Valitse kauppapari</translation>
+        <translation>Valitse valuuttapari</translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="92"/>
@@ -95,12 +95,12 @@
     <message>
         <location filename="../qml/pages/PairPage.qml" line="35"/>
         <source>Select pair</source>
-        <translation>Valitse kauppapari</translation>
+        <translation>Valitse valuuttapari</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairPage.qml" line="41"/>
         <source>Search pairs</source>
-        <translation>Hae kauppapareja</translation>
+        <translation>Hae valuuttapareja</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairPage.qml" line="69"/>
@@ -110,12 +110,12 @@
     <message>
         <location filename="../qml/pages/PairPage.qml" line="98"/>
         <source>Loading pairs…</source>
-        <translation>Ladataan kauppapareja…</translation>
+        <translation>Ladataan valuuttapareja…</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairPage.qml" line="98"/>
         <source>No pairs found</source>
-        <translation>Kauppapareja ei löytynyt</translation>
+        <translation>Valuuttapareja ei löytynyt</translation>
     </message>
 </context>
 <context>
@@ -128,7 +128,7 @@
     <message>
         <location filename="../src/pricefeed.cpp" line="300"/>
         <source>Live updates are not available for this pair</source>
-        <translation>Tälle kauppaparille ei ole reaaliaikaisia päivityksiä</translation>
+        <translation>Tälle valuuttaparille ei ole reaaliaikaisia päivityksiä</translation>
     </message>
     <message>
         <location filename="../src/pricefeed.cpp" line="508"/>
