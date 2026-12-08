@@ -24,13 +24,13 @@ CoverBackground {
                   topMargin: Theme.paddingLarge; leftMargin: Theme.paddingLarge; rightMargin: Theme.paddingLarge }
 
         Label {
-            text: "BTC/USD"
+            text: feed.pair
             font.pixelSize: Theme.fontSizeExtraSmall
             color: Theme.secondaryColor
         }
         Label {
             width: parent.width
-            text: F.price(feed.price, 0)
+            text: F.price(feed.price, feed.decimals)
             font.pixelSize: Theme.fontSizeLarge
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.fontSizeSmall

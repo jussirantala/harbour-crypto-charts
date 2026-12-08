@@ -30,6 +30,10 @@ Page {
                 text: qsTr("Reload")
                 onClicked: feed.refresh()
             }
+            MenuItem {
+                text: qsTr("Select pair")
+                onClicked: pageStack.push(Qt.resolvedUrl("PairPage.qml"))
+            }
         }
 
         Column {
@@ -38,8 +42,29 @@ Page {
             spacing: Theme.paddingSmall
 
             PageHeader {
-                title: "BTC/USD"
+                title: feed.pair
                 description: "Kraken"
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: pageStack.push(Qt.resolvedUrl("PairPage.qml"))
+                }
+            }
+
+            // shown when the selected pair disappeared from Kraken and BTC/USD was restored
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: feed.notice !== ""
+                text: feed.notice
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+                wrapMode: Text.Wrap
+                Timer {
+                    running: feed.notice !== ""
+                    interval: 10000
+                    onTriggered: feed.clearNotice()
+                }
             }
 
             // price + 24 h change
@@ -50,7 +75,7 @@ Page {
 
                 Label {
                     id: priceLabel
-                    text: F.price(feed.price, 1)
+                    text: F.price(feed.price, feed.decimals)
                     font.pixelSize: Theme.fontSizeHuge
                     color: Theme.highlightColor
                 }
@@ -95,7 +120,7 @@ Page {
                 Label {
                     anchors.right: parent.right
                     visible: feed.hasTicker
-                    text: qsTr("L %1  H %2").arg(F.price(feed.low24, 0)).arg(F.price(feed.high24, 0))
+                    text: qsTr("L %1  H %2").arg(F.price(feed.low24, feed.decimals)).arg(F.price(feed.high24, feed.decimals))
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
                 }
@@ -130,6 +155,7 @@ Page {
                     id: chart
                     width: parent.width
                     bars: feed.candles
+                    decimals: feed.decimals
                     timeFormat: feed.interval >= 1440 ? "d.M." : feed.interval >= 240 ? "d.M. hh:mm" : "hh:mm"
                     plotHeight: page.isPortrait ? page.height * 0.42 : page.height * 0.5
                 }

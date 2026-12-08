@@ -1,0 +1,98 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import "../js/pairs.js" as P
+
+// Pick the trading pair: search by base, quote or "BASE/QUOTE" (also Kraken's older
+// names, e.g. XBT for BTC), narrowed by quote currency.
+Page {
+    id: page
+
+    allowedOrientations: Orientation.All
+
+    property string query: ""
+    property string quote: ""        // "" = all quote currencies
+    readonly property bool searchable: feed.pairs.length > 30
+    readonly property var quotes: [""].concat(P.topQuotes(feed.pairs, 8))
+    readonly property var results: P.filterPairs(feed.pairs, query, quote)
+
+    Component.onCompleted: feed.checkPairs()
+
+    SilicaListView {
+        id: list
+        anchors.fill: parent
+        model: page.results
+        currentIndex: -1
+
+        header: Column {
+            width: list.width
+
+            PageHeader {
+                title: qsTr("Select pair")
+            }
+
+            SearchField {
+                width: parent.width
+                visible: page.searchable
+                placeholderText: qsTr("Search pairs")
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: focus = false
+                onTextChanged: page.query = text
+            }
+
+            SilicaFlickable {
+                width: parent.width
+                height: page.searchable ? Theme.itemSizeSmall : 0
+                visible: page.searchable
+                contentWidth: quoteRow.width + 2 * Theme.horizontalPageMargin
+                flickableDirection: Flickable.HorizontalFlick
+                clip: true
+
+                Row {
+                    id: quoteRow
+                    x: Theme.horizontalPageMargin - Theme.paddingMedium
+                    Repeater {
+                        model: page.quotes
+                        BackgroundItem {
+                            width: quoteLabel.width + 2 * Theme.paddingLarge
+                            height: Theme.itemSizeSmall
+                            highlighted: down || page.quote === modelData
+                            onClicked: page.quote = modelData
+                            Label {
+                                id: quoteLabel
+                                anchors.centerIn: parent
+                                text: modelData === "" ? qsTr("All") : modelData
+                                font.pixelSize: Theme.fontSizeSmall
+                                color: page.quote === modelData ? Theme.highlightColor : Theme.primaryColor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        delegate: BackgroundItem {
+            readonly property bool current: modelData.symbol === feed.pair
+            width: list.width
+            height: Theme.itemSizeSmall
+            highlighted: down || current
+            onClicked: {
+                feed.selectPair(modelData.symbol)
+                pageStack.pop()
+            }
+            Label {
+                anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin
+                          verticalCenter: parent.verticalCenter }
+                text: modelData.symbol
+                color: current ? Theme.highlightColor : Theme.primaryColor
+            }
+        }
+
+        ViewPlaceholder {
+            enabled: list.count === 0
+            text: feed.pairsLoading && feed.pairs.length === 0 ? qsTr("Loading pairs…") : qsTr("No pairs found")
+        }
+
+        VerticalScrollDecorator { }
+    }
+}
