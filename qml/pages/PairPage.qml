@@ -11,9 +11,14 @@ Page {
 
     property string query: ""
     property string quote: ""        // "" = all quote currencies
-    readonly property bool searchable: feed.pairs.length > 30
-    readonly property var quotes: [""].concat(P.topQuotes(feed.pairs, 8))
-    readonly property var results: P.filterPairs(feed.pairs, query, quote)
+    // feed.pairs is converted to JavaScript on every read: read it once per change
+    property var allPairs: feed.pairs
+    // the pair list is empty until the first download: still offer the default pair
+    readonly property var listedPairs: allPairs.length > 0 ? allPairs
+        : [{ symbol: "BTC/USD", base: "BTC", quote: "USD", legacy: "XBT/USD", decimals: 1 }]
+    readonly property bool searchable: allPairs.length > 30
+    readonly property var quotes: [""].concat(P.topQuotes(allPairs, 8))
+    readonly property var results: P.filterPairs(listedPairs, query, quote)
 
     Component.onCompleted: feed.checkPairs()
 
@@ -90,7 +95,7 @@ Page {
 
         ViewPlaceholder {
             enabled: list.count === 0
-            text: feed.pairsLoading && feed.pairs.length === 0 ? qsTr("Loading pairs…") : qsTr("No pairs found")
+            text: feed.pairsLoading && page.allPairs.length === 0 ? qsTr("Loading pairs…") : qsTr("No pairs found")
         }
 
         VerticalScrollDecorator { }
