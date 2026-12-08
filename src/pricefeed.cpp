@@ -23,7 +23,11 @@ const int RequestTimeoutMs = 15 * 1000;
 const int PairsTimeoutMs = 30 * 1000;     // the pair list is ~700 kB
 const int WatchdogMs = 20 * 1000;      // Kraken sends a heartbeat every second while subscribed
 const int EmitThrottleMs = 250;        // at most 4 chart repaints per second
-const char *const UserAgent = "harbour-crypto-charts/0.2 (Sailfish OS)";
+const int BlockedPollMs = 60 * 1000;   // REST refresh while the WebSocket refuses the pair
+#ifndef APP_VERSION
+#define APP_VERSION "dev"
+#endif
+const char *const UserAgent = "harbour-crypto-charts/" APP_VERSION " (Sailfish OS)";
 
 qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 
@@ -60,6 +64,14 @@ PriceFeed::PriceFeed(QObject *parent)
         closeSocket();
         scheduleReconnect();
     });
+
+    m_recheckTimer.setSingleShot(true);
+    connect(&m_recheckTimer, &QTimer::timeout, this, [this]() {
+        if (!m_pairsLoading) downloadPairs();
+    });
+
+    m_blockedPollTimer.setInterval(BlockedPollMs);
+    connect(&m_blockedPollTimer, &QTimer::timeout, this, &PriceFeed::pollBlocked);
 
     m_emitTimer.setSingleShot(true);
     m_emitTimer.setInterval(EmitThrottleMs);
@@ -181,6 +193,7 @@ void PriceFeed::startLive()
 {
     m_live = true;
     m_liveBlocked = false;
+    m_blockedPollTimer.stop();
     ++m_generation;
     m_reconnectDelay = 2;
     setStatus(QStringLiteral("connecting"));
@@ -190,6 +203,7 @@ void PriceFeed::startLive()
 void PriceFeed::stopLive()
 {
     m_live = false;
+    m_blockedPollTimer.stop();
     ++m_generation;
     m_reconnectTimer.stop();
     m_watchdog.stop();
@@ -280,6 +294,7 @@ void PriceFeed::onSocketMessage(const QString &msg)
     if (Kraken::isUnsupportedPairAck(o)) {
         // no live feed for this pair (e.g. not on WebSocket v2): stop retrying, keep the REST candles
         m_liveBlocked = true;
+        m_blockedPollTimer.start();
         m_watchdog.stop();
         closeSocket();
         onPairRejected(tr("Live updates are not available for this pair"));
@@ -346,6 +361,25 @@ void PriceFeed::poll()
         setPrice(candles.last().c);
         markCandlesDirty();
         setStatus(m_coverVisible ? QStringLiteral("polling") : QStringLiteral("paused"));
+    });
+}
+
+// Live updates refused for this pair: refresh the candles over REST every minute while the app is
+// in the foreground (stopLive and startLive stop the timer).
+void PriceFeed::pollBlocked()
+{
+    if (!m_live || !m_liveBlocked) return;
+    const int gen = m_generation;
+    const qint64 since = pollSinceSecs(m_interval, m_visibleCount, nowMs() / 1000);
+    QNetworkReply *reply = getOhlc(m_interval, since);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, gen]() {
+        reply->deleteLater();
+        if (gen != m_generation || !m_live || reply->error() != QNetworkReply::NoError) return;
+        const QVector<Candle> candles = Kraken::parseRestOhlc(reply->readAll());
+        if (candles.isEmpty()) return;
+        for (const Candle &c : candles) m_series.upsert(c);
+        setPrice(candles.last().c);
+        markCandlesDirty();
     });
 }
 
@@ -461,30 +495,30 @@ void PriceFeed::onPairsDownloaded(const QVector<PairInfo> &pairs)
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(Kraken::pairsToJson(m_pairs, m_pairsSavedMs));
     emit pairsChanged();
 
-    // the selected pair may have vanished or changed its decimals
-    const PairInfo def = Kraken::defaultPair();
-    for (const PairInfo &p : m_pairs) {
-        if (p.symbol != m_pair.symbol) continue;
-        if (p.rest != m_pair.rest || p.decimals != m_pair.decimals) {
-            m_pair = p;
-            Kraken::savePair(m_settings, m_pair);
-            emit pairChanged();
-        }
-        return;
+    // the selected pair may have vanished or changed its REST name or decimals
+    const PairReconcile r = Kraken::reconcilePair(m_pairs, m_pair);
+    if (r.action == PairReconcile::Update) {
+        m_pair = r.pair;
+        Kraken::savePair(m_settings, m_pair);
+        emit pairChanged();
+        if (r.restChanged) restart();
+    } else if (r.action == PairReconcile::Fallback) {
+        const QString gone = m_pair.symbol;
+        applyPair(r.pair);
+        setNotice(tr("%1 is no longer available. Showing %2.").arg(gone, r.pair.symbol));
     }
-    if (m_pair.symbol == def.symbol) return;
-    const QString gone = m_pair.symbol;
-    applyPair(def);
-    setNotice(tr("%1 is no longer available. Showing %2.").arg(gone, def.symbol));
 }
 
 // Kraken refused the selected pair (REST unknown pair, WebSocket not supported): show why, and
-// re-check the pair list (rate limited); if the pair is gone from it, onPairsDownloaded falls back.
+// re-check the pair list; if the pair is gone from it, onPairsDownloaded falls back. Downloads
+// are limited to once per 5 min: within that gap the re-check waits for the remaining time.
 void PriceFeed::onPairRejected(const QString &reason)
 {
     setStatus(QStringLiteral("offline"), reason);
-    if (m_pairsLoading || !Kraken::pairsRefreshAllowed(m_pairsAttemptMs, nowMs())) return;
-    downloadPairs();
+    if (m_pairsLoading || m_recheckTimer.isActive()) return;
+    const qint64 delay = Kraken::pairsRefreshDelayMs(m_pairsAttemptMs, nowMs());
+    if (delay > 0) m_recheckTimer.start(int(delay));
+    else downloadPairs();
 }
 
 void PriceFeed::setNotice(const QString &n)

@@ -123,6 +123,7 @@ private:
     void onSocketMessage(const QString &msg);
 
     void poll();
+    void pollBlocked();
 
     QNetworkReply *getOhlc(int interval, qint64 sinceSecs = 0);
     void setPrice(double p);
@@ -134,6 +135,8 @@ private:
     QTimer m_reconnectTimer;
     QTimer m_watchdog;
     QTimer m_emitTimer;
+    QTimer m_recheckTimer;         // deferred pair list re-check after a rejected pair
+    QTimer m_blockedPollTimer;     // REST candles every minute while live updates are refused
 
     QSettings m_settings;
     PairInfo m_pair;
