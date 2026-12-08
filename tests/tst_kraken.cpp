@@ -1,5 +1,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "../src/kraken.h"
@@ -69,14 +71,134 @@ private slots:
     void subscribe()
     {
         const QJsonObject m = QJsonDocument::fromJson(
-            Kraken::subscribeMessage(QStringLiteral("ohlc"), 5, true)).object();
+            Kraken::subscribeMessage(QStringLiteral("ohlc"), QStringLiteral("ETH/EUR"), 5, true)).object();
         QCOMPARE(m.value("method").toString(), QStringLiteral("subscribe"));
         const QJsonObject p = m.value("params").toObject();
         QCOMPARE(p.value("channel").toString(), QStringLiteral("ohlc"));
         QCOMPARE(p.value("interval").toInt(), 5);
         QCOMPARE(p.value("snapshot").toBool(), true);
-        QCOMPARE(p.value("symbol").toArray().first().toString(), QStringLiteral("BTC/USD"));
-        QVERIFY(!Kraken::subscribeMessage(QStringLiteral("ticker")).contains("interval"));
+        QCOMPARE(p.value("symbol").toArray().first().toString(), QStringLiteral("ETH/EUR"));
+        QVERIFY(!Kraken::subscribeMessage(QStringLiteral("ticker"), QStringLiteral("ETH/EUR")).contains("interval"));
+    }
+
+    void wsSymbolMapsLegacyNames()
+    {
+        QCOMPARE(Kraken::wsSymbol(QStringLiteral("XBT/USD")), QStringLiteral("BTC/USD"));
+        QCOMPARE(Kraken::wsSymbol(QStringLiteral("XRP/XBT")), QStringLiteral("XRP/BTC"));
+        QCOMPARE(Kraken::wsSymbol(QStringLiteral("XDG/USD")), QStringLiteral("DOGE/USD"));
+        QCOMPARE(Kraken::wsSymbol(QStringLiteral("ETH/EUR")), QStringLiteral("ETH/EUR"));
+        QCOMPARE(Kraken::wsSymbol(QStringLiteral("AIXBT/EUR")), QStringLiteral("AIXBT/EUR"));   // whole parts only
+    }
+
+    void assetPairs()
+    {
+        const QByteArray body =
+            "{\"error\":[],\"result\":{"
+            "\"XETHZEUR\":{\"altname\":\"ETHEUR\",\"wsname\":\"ETH/EUR\",\"aclass_base\":\"currency\","
+            "\"aclass_quote\":\"currency\",\"pair_decimals\":2,\"status\":\"online\"},"
+            "\"XXBTZUSD\":{\"altname\":\"XBTUSD\",\"wsname\":\"XBT/USD\",\"aclass_base\":\"currency\","
+            "\"aclass_quote\":\"currency\",\"pair_decimals\":1,\"status\":\"online\"},"
+            "\"XXDGXXBT\":{\"altname\":\"XDGXBT\",\"wsname\":\"XDG/XBT\",\"pair_decimals\":9,\"status\":\"online\"},"
+            "\"OLD\":{\"altname\":\"OLDUSD\",\"wsname\":\"OLD/USD\",\"pair_decimals\":2,\"status\":\"cancel_only\"},"
+            "\"AAPLUSD\":{\"altname\":\"AAPLUSD\",\"wsname\":\"AAPL/USD\",\"aclass_base\":\"tokenized_asset\","
+            "\"aclass_quote\":\"currency\",\"pair_decimals\":2,\"status\":\"online\"},"
+            "\"NOWS\":{\"altname\":\"NOWSUSD\",\"pair_decimals\":2,\"status\":\"online\"}"
+            "}}";
+        QString err;
+        const QVector<PairInfo> p = Kraken::parseAssetPairs(body, &err);
+        QVERIFY(err.isEmpty());
+        QCOMPARE(p.size(), 3);                                   // online, currency, with a wsname
+        QCOMPARE(p[0].symbol, QStringLiteral("BTC/USD"));        // sorted by symbol
+        QCOMPARE(p[0].rest, QStringLiteral("XBTUSD"));
+        QCOMPARE(p[0].legacy, QStringLiteral("XBT/USD"));
+        QCOMPARE(p[0].decimals, 1);
+        QCOMPARE(p[1].symbol, QStringLiteral("DOGE/BTC"));
+        QCOMPARE(p[1].decimals, 9);
+        QCOMPARE(p[2].symbol, QStringLiteral("ETH/EUR"));
+        QCOMPARE(p[2].base(), QStringLiteral("ETH"));
+        QCOMPARE(p[2].quote(), QStringLiteral("EUR"));
+
+        QVERIFY(Kraken::parseAssetPairs("{\"error\":[\"EGeneral:Internal error\"]}", &err).isEmpty());
+        QCOMPARE(err, QStringLiteral("EGeneral:Internal error"));
+        QVERIFY(Kraken::parseAssetPairs("nope", &err).isEmpty());
+    }
+
+    void pairsCacheRoundTrip()
+    {
+        const QVector<PairInfo> in{Kraken::defaultPair()};
+        qint64 saved = 0;
+        const QVector<PairInfo> out = Kraken::pairsFromJson(Kraken::pairsToJson(in, 1234567890123LL), &saved);
+        QCOMPARE(out.size(), 1);
+        QVERIFY(out[0] == in[0]);
+        QCOMPARE(out[0].legacy, QStringLiteral("XBT/USD"));
+        QCOMPARE(saved, 1234567890123LL);
+        QVERIFY(Kraken::pairsFromJson("garbage", &saved).isEmpty());
+        QCOMPARE(saved, qint64(0));
+    }
+
+    void defaultPairIsBtcUsd()
+    {
+        const PairInfo d = Kraken::defaultPair();
+        QCOMPARE(d.symbol, QStringLiteral("BTC/USD"));
+        QCOMPARE(d.rest, QStringLiteral("XBTUSD"));
+        QCOMPARE(d.decimals, 1);
+        QVERIFY(d.isValid());
+
+        QTemporaryDir dir;
+        QSettings none(dir.path() + "/none.ini", QSettings::IniFormat);
+        QVERIFY(Kraken::loadPair(none) == d);                   // no settings: BTC/USD
+        QCOMPARE(Kraken::loadPair(none).decimals, 1);
+
+        QSettings bad(dir.path() + "/bad.ini", QSettings::IniFormat);
+        bad.setValue("pair/symbol", "garbage");
+        QVERIFY(Kraken::loadPair(bad) == d);                    // malformed: BTC/USD
+    }
+
+    void pairSettingsRoundTrip()
+    {
+        QTemporaryDir dir;
+        QSettings s(dir.path() + "/s.ini", QSettings::IniFormat);
+        PairInfo p;
+        p.rest = "ETHEUR";
+        p.symbol = "ETH/EUR";
+        p.legacy = "ETH/EUR";
+        p.decimals = 2;
+        Kraken::savePair(s, p);
+        const PairInfo q = Kraken::loadPair(s);
+        QVERIFY(q == p);
+        QCOMPARE(q.decimals, 2);
+    }
+
+    void rejectedPairDetection()
+    {
+        QVERIFY(Kraken::isUnknownPairError(QStringLiteral("EQuery:Unknown asset pair")));
+        QVERIFY(!Kraken::isUnknownPairError(QStringLiteral("EGeneral:Too many requests")));
+        QVERIFY(!Kraken::isUnknownPairError(QString()));
+
+        auto obj = [](const char *json) { return QJsonDocument::fromJson(json).object(); };
+        QVERIFY(Kraken::isUnsupportedPairAck(obj(
+            "{\"error\":\"Currency pair not supported XAU/USD\",\"method\":\"subscribe\","
+            "\"success\":false,\"time_in\":\"x\"}")));
+        QVERIFY(!Kraken::isUnsupportedPairAck(obj(
+            "{\"method\":\"subscribe\",\"result\":{\"channel\":\"ohlc\"},\"success\":true}")));
+        QVERIFY(!Kraken::isUnsupportedPairAck(obj(
+            "{\"error\":\"Subscription depth not supported\",\"method\":\"subscribe\",\"success\":false}")));
+        QVERIFY(!Kraken::isUnsupportedPairAck(obj("{\"channel\":\"heartbeat\"}")));
+    }
+
+    void pairListStaleness()
+    {
+        const qint64 now = 1796427600000LL;
+        const qint64 hour = 3600 * 1000;
+        QVERIFY(Kraken::pairsStale(0, now));                         // never downloaded
+        QVERIFY(!Kraken::pairsStale(now - 23 * hour, now));
+        QVERIFY(Kraken::pairsStale(now - 24 * hour, now));
+        QVERIFY(Kraken::pairsStale(now - 30 * hour, now));
+        QVERIFY(Kraken::pairsStale(now + hour, now));                // clock went backwards
+
+        QVERIFY(Kraken::pairsRefreshAllowed(0, now));
+        QVERIFY(!Kraken::pairsRefreshAllowed(now - 4 * 60 * 1000, now));
+        QVERIFY(Kraken::pairsRefreshAllowed(now - 5 * 60 * 1000, now));
     }
 
     void series()

@@ -2,6 +2,7 @@
 #define PRICEFEED_H
 
 #include <QObject>
+#include <QSettings>
 #include <QTimer>
 #include <QVariantList>
 
@@ -9,9 +10,10 @@
 
 class QNetworkAccessManager;
 class QNetworkReply;
+class QUrl;
 class QWebSocket;
 
-// BTC/USD from Kraken's public API (no key).
+// One Kraken trading pair (BTC/USD by default) from Kraken's public API (no key).
 //
 //   active (app in foreground)  -> REST history once, then WebSocket v2: live candles + ticker
 //   cover visible, app inactive -> WebSocket closed; REST poll of the app's interval and
@@ -34,6 +36,11 @@ class PriceFeed : public QObject
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString error READ error NOTIFY statusChanged)
     Q_PROPERTY(double updated READ updated NOTIFY priceChanged)
+    Q_PROPERTY(QString pair READ pair NOTIFY pairChanged)
+    Q_PROPERTY(int decimals READ decimals NOTIFY pairChanged)
+    Q_PROPERTY(QVariantList pairs READ pairs NOTIFY pairsChanged)
+    Q_PROPERTY(bool pairsLoading READ pairsLoading NOTIFY pairsLoadingChanged)
+    Q_PROPERTY(QString notice READ notice NOTIFY noticeChanged)
 
 public:
     explicit PriceFeed(QObject *parent = nullptr);
@@ -69,7 +76,18 @@ public:
     QString error() const { return m_error; }
     double updated() const { return double(m_updated); }
 
+    QString pair() const { return m_pair.symbol; }
+    int decimals() const { return m_pair.decimals; }
+    QVariantList pairs() const { return m_pairsVariant; }
+    bool pairsLoading() const { return m_pairsLoading; }
+    QString notice() const { return m_notice; }
+
     Q_INVOKABLE void refresh();
+    // Switch to a pair from `pairs` (by its symbol, e.g. "ETH/EUR")
+    Q_INVOKABLE void selectPair(const QString &symbol);
+    // Download the pair list when it is missing or older than 24 h (rate limited)
+    Q_INVOKABLE void checkPairs();
+    Q_INVOKABLE void clearNotice();
 
 signals:
     void activeChanged();
@@ -78,8 +96,21 @@ signals:
     void candlesChanged();
     void priceChanged();
     void statusChanged();
+    void pairChanged();
+    void pairsChanged();
+    void pairsLoadingChanged();
+    void noticeChanged();
 
 private:
+    void restart();
+    void loadPairsCache();
+    void downloadPairs();
+    void onPairsDownloaded(const QVector<PairInfo> &pairs);
+    void onPairRejected(const QString &reason);
+    void applyPair(const PairInfo &p);
+    QNetworkReply *get(const QUrl &url, int timeoutMs);
+    void setNotice(const QString &n);
+
     void updateMode();
     void setStatus(const QString &s, const QString &err = QString());
 
@@ -103,6 +134,16 @@ private:
     QTimer m_reconnectTimer;
     QTimer m_watchdog;
     QTimer m_emitTimer;
+
+    QSettings m_settings;
+    PairInfo m_pair;
+    QVector<PairInfo> m_pairs;
+    QVariantList m_pairsVariant;
+    qint64 m_pairsSavedMs = 0;
+    qint64 m_pairsAttemptMs = 0;
+    bool m_pairsLoading = false;
+    bool m_liveBlocked = false;    // Kraken rejected the pair on the WebSocket: no live feed
+    QString m_notice;
 
     bool m_active = false;
     bool m_coverVisible = false;

@@ -6,8 +6,10 @@
 
 #include <QByteArray>
 #include <QJsonObject>
+#include <QSettings>
 #include <QString>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QVector>
 
 struct Candle {
@@ -20,7 +22,49 @@ struct Ticker {
     bool valid = false;
 };
 
+// A Kraken trading pair as the app needs it: REST name, WebSocket v2 symbol, price decimals.
+struct PairInfo {
+    QString rest;        // REST name (AssetPairs "altname"), e.g. "XBTUSD"
+    QString symbol;      // WebSocket v2 symbol, also the display name, e.g. "BTC/USD"
+    QString legacy;      // AssetPairs "wsname" (WebSocket v1 style), e.g. "XBT/USD"; searchable
+    int decimals = 1;    // AssetPairs "pair_decimals"
+
+    bool isValid() const { return !rest.isEmpty() && symbol.contains(QLatin1Char('/')); }
+    QString base() const { return symbol.section(QLatin1Char('/'), 0, 0); }
+    QString quote() const { return symbol.section(QLatin1Char('/'), 1); }
+    bool operator==(const PairInfo &o) const { return symbol == o.symbol && rest == o.rest; }
+    QVariantMap toVariant() const;
+};
+
 namespace Kraken {
+
+// The pair used when nothing is stored: hard-coded, never needs the AssetPairs list.
+PairInfo defaultPair();
+
+// WebSocket v2 spells XBT as BTC and XDG as DOGE: "XRP/XBT" -> "XRP/BTC"
+QString wsSymbol(const QString &wsname);
+
+// GET https://api.kraken.com/0/public/AssetPairs -> online currency pairs with a wsname,
+// sorted by symbol. Returns an empty list and sets *error on failure.
+QVector<PairInfo> parseAssetPairs(const QByteArray &body, QString *error = nullptr);
+
+// On-disk cache of the pair list: {"time": ms, "pairs": [{"r","s","l","d"}, ...]}
+QByteArray pairsToJson(const QVector<PairInfo> &pairs, qint64 savedMs);
+QVector<PairInfo> pairsFromJson(const QByteArray &body, qint64 *savedMs = nullptr);
+
+// Selected pair in QSettings (group "pair"); the default when missing or malformed
+PairInfo loadPair(QSettings &s);
+void savePair(QSettings &s, const PairInfo &p);
+
+// Kraken rejected the pair: REST error string / WebSocket v2 subscribe ack
+bool isUnknownPairError(const QString &restError);
+bool isUnsupportedPairAck(const QJsonObject &wsMessage);
+
+// The pair list is refreshed when older than 24 h, and at most once per 5 min
+const qint64 PairsMaxAgeMs = 24LL * 60 * 60 * 1000;
+const qint64 PairsRefreshGapMs = 5LL * 60 * 1000;
+bool pairsStale(qint64 savedMs, qint64 nowMs);
+bool pairsRefreshAllowed(qint64 lastAttemptMs, qint64 nowMs);
 
 // REST  https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=N
 // result.<pair> = [[time(s), open, high, low, close, vwap, volume, count], ...] with numeric strings
@@ -35,7 +79,7 @@ Candle candleFromWs(const QJsonObject &o);
 // One element of a WebSocket v2 "ticker" message's data array
 Ticker tickerFromWs(const QJsonObject &o);
 
-QByteArray subscribeMessage(const QString &channel, int interval = 0, bool snapshot = false);
+QByteArray subscribeMessage(const QString &channel, const QString &symbol, int interval = 0, bool snapshot = false);
 
 } // namespace Kraken
 
