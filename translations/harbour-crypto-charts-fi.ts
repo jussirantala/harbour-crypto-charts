@@ -57,7 +57,7 @@
     <message>
         <location filename="../qml/pages/MainPage.qml" line="20"/>
         <source>Paused</source>
-        <translation>Keskeytetty</translation>
+        <translation>Tauolla</translation>
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="30"/>
@@ -75,63 +75,63 @@
         <translation>24 h</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="123"/>
+        <location filename="../qml/pages/MainPage.qml" line="126"/>
         <source>L %1  H %2</source>
         <translation>Alin %1  Ylin %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="175"/>
+        <location filename="../qml/pages/MainPage.qml" line="178"/>
         <source>Candles shown</source>
-        <translation>Näytettävät kynttilät</translation>
+        <translation>Kynttilöitä näkyvissä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="193"/>
+        <location filename="../qml/pages/MainPage.qml" line="196"/>
         <source>Market data from Kraken&apos;s public API. Not affiliated with Kraken. Not financial advice.</source>
-        <translation>Markkinatiedot Krakenin julkisesta rajapinnasta. Ei Krakenin julkaisema. Ei sijoitusneuvontaa.</translation>
+        <translation>Markkinatiedot Krakenin julkisesta rajapinnasta. Ei sidoksissa Krakeniin. Ei sijoitusneuvontaa.</translation>
     </message>
 </context>
 <context>
     <name>PairPage</name>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="30"/>
+        <location filename="../qml/pages/PairPage.qml" line="35"/>
         <source>Select pair</source>
         <translation>Valitse kauppapari</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="36"/>
+        <location filename="../qml/pages/PairPage.qml" line="41"/>
         <source>Search pairs</source>
-        <translation>Hae pareja</translation>
+        <translation>Hae kauppapareja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="64"/>
+        <location filename="../qml/pages/PairPage.qml" line="69"/>
         <source>All</source>
         <translation>Kaikki</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="93"/>
+        <location filename="../qml/pages/PairPage.qml" line="98"/>
         <source>Loading pairs…</source>
-        <translation>Ladataan pareja…</translation>
+        <translation>Ladataan kauppapareja…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="93"/>
+        <location filename="../qml/pages/PairPage.qml" line="98"/>
         <source>No pairs found</source>
-        <translation>Pareja ei löytynyt</translation>
+        <translation>Kauppapareja ei löytynyt</translation>
     </message>
 </context>
 <context>
     <name>PriceFeed</name>
     <message>
-        <location filename="../src/pricefeed.cpp" line="59"/>
+        <location filename="../src/pricefeed.cpp" line="63"/>
         <source>No data from Kraken</source>
         <translation>Krakenilta ei saatu tietoja</translation>
     </message>
     <message>
-        <location filename="../src/pricefeed.cpp" line="285"/>
+        <location filename="../src/pricefeed.cpp" line="300"/>
         <source>Live updates are not available for this pair</source>
-        <translation>Tälle parille ei ole reaaliaikaisia päivityksiä</translation>
+        <translation>Tälle kauppaparille ei ole reaaliaikaisia päivityksiä</translation>
     </message>
     <message>
-        <location filename="../src/pricefeed.cpp" line="478"/>
+        <location filename="../src/pricefeed.cpp" line="508"/>
         <source>%1 is no longer available. Showing %2.</source>
         <translation>%1 ei ole enää saatavilla. Näytetään %2.</translation>
     </message>

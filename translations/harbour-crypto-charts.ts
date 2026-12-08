@@ -75,17 +75,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="123"/>
+        <location filename="../qml/pages/MainPage.qml" line="126"/>
         <source>L %1  H %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="175"/>
+        <location filename="../qml/pages/MainPage.qml" line="178"/>
         <source>Candles shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="193"/>
+        <location filename="../qml/pages/MainPage.qml" line="196"/>
         <source>Market data from Kraken&apos;s public API. Not affiliated with Kraken. Not financial advice.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -93,27 +93,27 @@
 <context>
     <name>PairPage</name>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="30"/>
+        <location filename="../qml/pages/PairPage.qml" line="35"/>
         <source>Select pair</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="36"/>
+        <location filename="../qml/pages/PairPage.qml" line="41"/>
         <source>Search pairs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="64"/>
+        <location filename="../qml/pages/PairPage.qml" line="69"/>
         <source>All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="93"/>
+        <location filename="../qml/pages/PairPage.qml" line="98"/>
         <source>Loading pairs…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PairPage.qml" line="93"/>
+        <location filename="../qml/pages/PairPage.qml" line="98"/>
         <source>No pairs found</source>
         <translation type="unfinished"></translation>
     </message>
@@ -121,17 +121,17 @@
 <context>
     <name>PriceFeed</name>
     <message>
-        <location filename="../src/pricefeed.cpp" line="59"/>
+        <location filename="../src/pricefeed.cpp" line="63"/>
         <source>No data from Kraken</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/pricefeed.cpp" line="285"/>
+        <location filename="../src/pricefeed.cpp" line="300"/>
         <source>Live updates are not available for this pair</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/pricefeed.cpp" line="478"/>
+        <location filename="../src/pricefeed.cpp" line="508"/>
         <source>%1 is no longer available. Showing %2.</source>
         <translation type="unfinished"></translation>
     </message>
