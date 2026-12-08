@@ -59,3 +59,10 @@ test("intervalLabel names minutes, hours and days", () => {
     assert.equal(F.intervalLabel(240), "4h");
     assert.equal(F.intervalLabel(1440), "1d");
 });
+
+test("spanLabel rounds to one decimal", () => {
+    assert.equal(F.spanLabel(175), "2.9h");
+    assert.equal(F.spanLabel(60), "1h");
+    assert.equal(F.spanLabel(2880), "2d");
+    assert.equal(F.spanLabel(45), "45m");
+});

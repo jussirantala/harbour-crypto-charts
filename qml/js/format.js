@@ -30,3 +30,10 @@ function seriesChange(bars) {
 function intervalLabel(m) {
     return m >= 1440 ? (m / 1440) + "d" : m >= 60 ? (m / 60) + "h" : m + "m"
 }
+
+// Chart span, e.g. 35 candles x 5 min = 175 min -> "2.9h" (one decimal)
+function spanLabel(m) {
+    return m >= 1440 ? Math.round(m / 1440 * 10) / 10 + "d"
+        : m >= 60 ? Math.round(m / 60 * 10) / 10 + "h"
+        : m + "m"
+}

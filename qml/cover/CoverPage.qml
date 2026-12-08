@@ -37,7 +37,7 @@ CoverBackground {
             color: Theme.highlightColor
         }
         Label {
-            text: isNaN(cover.change) ? " " : F.pct(cover.change) + "  " + F.intervalLabel(feed.visibleCount * feed.interval)
+            text: isNaN(cover.change) ? " " : F.pct(cover.change) + "  " + F.spanLabel(feed.visibleCount * feed.interval)
             font.pixelSize: Theme.fontSizeExtraSmall
             color: isNaN(cover.change) ? Theme.secondaryColor : cover.change >= 0 ? "#26a69a" : "#ef5350"
         }
