@@ -45,7 +45,7 @@ PairInfo defaultPair();
 QString wsSymbol(const QString &wsname);
 
 // GET https://api.kraken.com/0/public/AssetPairs -> online currency pairs with a wsname,
-// without fiat/fiat pairs, sorted by symbol. Returns an empty list and sets *error on failure.
+// sorted by symbol. Returns an empty list and sets *error on failure.
 QVector<PairInfo> parseAssetPairs(const QByteArray &body, QString *error = nullptr);
 
 // On-disk cache of the pair list: {"time": ms, "pairs": [{"r","s","l","d"}, ...]}
@@ -78,9 +78,6 @@ struct PairReconcile {
 // Keep when unchanged (or when the default pair is missing from the list: it is always usable),
 // Update when listed with a new REST name or decimals, Fallback to the default pair when gone.
 PairReconcile reconcilePair(const QVector<PairInfo> &list, const PairInfo &current);
-
-// Both currencies are fiat (EUR/USD, USD/CAD...): not a crypto pair. `wsname` is "XBT/USD" style.
-bool isFiatPair(const QString &wsname);
 
 // REST  https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=N
 // result.<pair> = [[time(s), open, high, low, close, vwap, volume, count], ...] with numeric strings

@@ -15,7 +15,6 @@ for Sailfish OS, from its public market data API. No account or API key.
 - **Cover:** the same candles as the app (its time frame and candle count). When the app is
   in the background it polls Kraken's REST API every 5 minutes instead of keeping a
   WebSocket open.
-- **Crypto only:** fiat/fiat pairs such as EUR/USD are not listed.
 
 Not affiliated with Kraken. Not financial advice.
 

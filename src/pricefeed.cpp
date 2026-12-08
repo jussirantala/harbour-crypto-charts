@@ -496,13 +496,13 @@ void PriceFeed::onPairsDownloaded(const QVector<PairInfo> &pairs)
     emit pairsChanged();
 
     // the selected pair may have vanished or changed its REST name or decimals
-    const PairReconcile r = Kraken::reconcilePair(m_pairs, m_pair);
-    if (r.action == PairReconcile::Update) {
+    const Kraken::PairReconcile r = Kraken::reconcilePair(m_pairs, m_pair);
+    if (r.action == Kraken::PairReconcile::Update) {
         m_pair = r.pair;
         Kraken::savePair(m_settings, m_pair);
         emit pairChanged();
         if (r.restChanged) restart();
-    } else if (r.action == PairReconcile::Fallback) {
+    } else if (r.action == Kraken::PairReconcile::Fallback) {
         const QString gone = m_pair.symbol;
         applyPair(r.pair);
         setNotice(tr("%1 is no longer available. Showing %2.").arg(gone, r.pair.symbol));
