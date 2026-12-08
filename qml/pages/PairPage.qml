@@ -22,59 +22,63 @@ Page {
 
     Component.onCompleted: feed.checkPairs()
 
-    SilicaListView {
-        id: list
-        anchors.fill: parent
-        model: page.results
-        currentIndex: -1
+    // The controls live outside the list: a SearchField in a ListView header loses
+    // focus (and the keyboard closes) whenever the results model is replaced.
+    Column {
+        id: controls
+        width: parent.width
 
-        header: Column {
-            width: list.width
+        PageHeader {
+            title: qsTr("Select pair")
+        }
 
-            PageHeader {
-                title: qsTr("Select pair")
-            }
+        SearchField {
+            width: parent.width
+            visible: page.searchable
+            placeholderText: qsTr("Search pairs")
+            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+            EnterKey.iconSource: "image://theme/icon-m-enter-close"
+            EnterKey.onClicked: focus = false
+            onTextChanged: page.query = text
+        }
 
-            SearchField {
-                width: parent.width
-                visible: page.searchable
-                placeholderText: qsTr("Search pairs")
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
-                onTextChanged: page.query = text
-            }
+        SilicaFlickable {
+            width: parent.width
+            height: page.searchable ? Theme.itemSizeSmall : 0
+            visible: page.searchable
+            contentWidth: quoteRow.width + 2 * Theme.horizontalPageMargin
+            flickableDirection: Flickable.HorizontalFlick
+            clip: true
 
-            SilicaFlickable {
-                width: parent.width
-                height: page.searchable ? Theme.itemSizeSmall : 0
-                visible: page.searchable
-                contentWidth: quoteRow.width + 2 * Theme.horizontalPageMargin
-                flickableDirection: Flickable.HorizontalFlick
-                clip: true
-
-                Row {
-                    id: quoteRow
-                    x: Theme.horizontalPageMargin - Theme.paddingMedium
-                    Repeater {
-                        model: page.quotes
-                        BackgroundItem {
-                            width: quoteLabel.width + 2 * Theme.paddingLarge
-                            height: Theme.itemSizeSmall
-                            highlighted: down || page.quote === modelData
-                            onClicked: page.quote = modelData
-                            Label {
-                                id: quoteLabel
-                                anchors.centerIn: parent
-                                text: modelData === "" ? qsTr("All") : modelData
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: page.quote === modelData ? Theme.highlightColor : Theme.primaryColor
-                            }
+            Row {
+                id: quoteRow
+                x: Theme.horizontalPageMargin - Theme.paddingMedium
+                Repeater {
+                    model: page.quotes
+                    BackgroundItem {
+                        width: quoteLabel.width + 2 * Theme.paddingLarge
+                        height: Theme.itemSizeSmall
+                        highlighted: down || page.quote === modelData
+                        onClicked: page.quote = modelData
+                        Label {
+                            id: quoteLabel
+                            anchors.centerIn: parent
+                            text: modelData === "" ? qsTr("All") : modelData
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: page.quote === modelData ? Theme.highlightColor : Theme.primaryColor
                         }
                     }
                 }
             }
         }
+    }
+
+    SilicaListView {
+        id: list
+        anchors { top: controls.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+        clip: true
+        model: page.results
+        currentIndex: -1
 
         delegate: BackgroundItem {
             readonly property bool current: modelData.symbol === feed.pair
