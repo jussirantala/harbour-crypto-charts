@@ -1,4 +1,7 @@
-# Unit tests for the Kraken parsing and candle logic (QtCore only).
+# Unit tests for the Kraken parsing, candle logic and cover polling constants
+# (QtCore only: the cover tests use PriceFeed's static members only, so pricefeed.h
+# is included from tst_kraken.cpp but not listed here -- listing it would make qmake
+# moc it, and the moc object would need pricefeed.cpp's Network/WebSocket code).
 #   cd tests && qmake && make && ./tst_kraken
 TEMPLATE = app
 TARGET = tst_kraken

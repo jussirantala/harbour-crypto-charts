@@ -14,8 +14,9 @@ class QWebSocket;
 // BTC/USD from Kraken's public API (no key).
 //
 //   active (app in foreground)  -> REST history once, then WebSocket v2: live candles + ticker
-//   cover visible, app inactive -> WebSocket closed; REST poll of the last 15 one-minute
-//                                  candles every 60 s
+//   cover visible, app inactive -> WebSocket closed; REST poll of the app's interval and
+//                                  candle count every 5 min into the same series the
+//                                  chart shows
 //   otherwise                   -> nothing (no socket, no polling)
 class PriceFeed : public QObject
 {
@@ -25,7 +26,6 @@ class PriceFeed : public QObject
     Q_PROPERTY(int interval READ interval WRITE setInterval NOTIFY intervalChanged)
     Q_PROPERTY(int visibleCount READ visibleCount WRITE setVisibleCount NOTIFY candlesChanged)
     Q_PROPERTY(QVariantList candles READ candles NOTIFY candlesChanged)
-    Q_PROPERTY(QVariantList coverCandles READ coverCandles NOTIFY coverCandlesChanged)
     Q_PROPERTY(double price READ price NOTIFY priceChanged)
     Q_PROPERTY(double changePct READ changePct NOTIFY priceChanged)
     Q_PROPERTY(double high24 READ high24 NOTIFY priceChanged)
@@ -39,7 +39,16 @@ public:
     explicit PriceFeed(QObject *parent = nullptr);
     ~PriceFeed() override;
 
-    static const int CoverMinutes = 15;
+    // Cover REST polling period: 5 minutes while the cover is visible and the app is
+    // inactive. The poll fetches the app's interval and visibleCount (see pollSinceSecs).
+    static const int PollMs = 5 * 60 * 1000;
+
+    // Seconds-ago start for a REST OHLC request covering `candleCount` candles of
+    // `intervalMinutes`, plus 5 candles of slack. Kraken's OHLC endpoint returns at
+    // most 720 candles per request; visibleCount is bounded to 240 by setVisibleCount.
+    static qint64 pollSinceSecs(int intervalMinutes, int candleCount, qint64 nowSecs) {
+        return nowSecs - (qint64(candleCount) + 5) * intervalMinutes * 60;
+    }
 
     bool active() const { return m_active; }
     void setActive(bool a);
@@ -51,7 +60,6 @@ public:
     void setVisibleCount(int n);
 
     QVariantList candles() const { return m_series.toVariant(m_visibleCount); }
-    QVariantList coverCandles() const { return m_cover.toVariant(CoverMinutes); }
     double price() const { return m_price; }
     double changePct() const { return m_ticker.changePct; }
     double high24() const { return m_ticker.high; }
@@ -68,7 +76,6 @@ signals:
     void coverVisibleChanged();
     void intervalChanged();
     void candlesChanged();
-    void coverCandlesChanged();
     void priceChanged();
     void statusChanged();
 
@@ -107,7 +114,6 @@ private:
     qint64 m_lastPoll = 0;
 
     CandleSeries m_series{720};
-    CandleSeries m_cover{60};
     Ticker m_ticker;
     double m_price = 0;
     qint64 m_updated = 0;

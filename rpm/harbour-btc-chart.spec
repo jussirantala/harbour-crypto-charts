@@ -19,7 +19,7 @@ BuildRequires:  desktop-file-utils
 %description
 BTC/USD price and candlestick chart from Kraken's public market data API
 (no API key). Live over a WebSocket while the app is open; the cover shows
-the last 15 one-minute candles, polled once a minute. Not affiliated with
+the same candles as the app, polled every five minutes. Not affiliated with
 Kraken.
 
 %prep

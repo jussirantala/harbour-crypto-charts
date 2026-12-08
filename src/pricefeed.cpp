@@ -14,7 +14,6 @@
 namespace {
 const char *const RestOhlc = "https://api.kraken.com/0/public/OHLC";
 const char *const WsUrl = "wss://ws.kraken.com/v2";
-const int PollMs = 60 * 1000;
 const int RequestTimeoutMs = 15 * 1000;
 const int WatchdogMs = 20 * 1000;      // Kraken sends a heartbeat every second while subscribed
 const int EmitThrottleMs = 250;        // at most 4 chart repaints per second
@@ -48,7 +47,6 @@ PriceFeed::PriceFeed(QObject *parent)
     m_emitTimer.setInterval(EmitThrottleMs);
     connect(&m_emitTimer, &QTimer::timeout, this, [this]() {
         emit candlesChanged();
-        emit coverCandlesChanged();
     });
 
     m_status = QStringLiteral("paused");
@@ -90,6 +88,9 @@ void PriceFeed::setInterval(int minutes)
     if (m_live) {
         stopLive();
         startLive();
+    } else if (m_coverVisible) {
+        ++m_generation;    // drop in-flight replies for the old interval
+        poll();
     }
 }
 
@@ -164,7 +165,7 @@ void PriceFeed::loadHistory()
     const int gen = m_generation;
     const int interval = m_interval;
     QNetworkReply *reply = getOhlc(interval);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, gen, interval]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, gen]() {
         reply->deleteLater();
         if (gen != m_generation || !m_live) return;
         if (reply->error() == QNetworkReply::NoError) {
@@ -172,7 +173,6 @@ void PriceFeed::loadHistory()
             const QVector<Candle> candles = Kraken::parseRestOhlc(reply->readAll(), &err);
             if (!candles.isEmpty()) {
                 m_series.setAll(candles);
-                if (interval == 1) m_cover.setAll(candles);
                 if (!m_ticker.valid) setPrice(candles.last().c);
                 markCandlesDirty();
             } else {
@@ -253,7 +253,6 @@ void PriceFeed::onSocketMessage(const QString &msg)
             if (d.value(QStringLiteral("interval")).toInt() != m_interval) continue;
             const Candle c = Kraken::candleFromWs(d);
             changed = m_series.upsert(c) || changed;
-            if (m_interval == 1) m_cover.upsert(c);
             setPrice(c.c);
         }
         if (changed) markCandlesDirty();
@@ -270,13 +269,17 @@ void PriceFeed::onSocketMessage(const QString &msg)
 
 // ---- cover: REST polling ---------------------------------------------------
 
+// Fetches the app's interval and candle count over REST into m_series, the same data
+// the cover and the chart show. Runs on m_pollTimer while the cover is visible and the
+// app is inactive; refresh() calls it directly for an immediate fetch.
 void PriceFeed::poll()
 {
     if (m_active) return;
     m_lastPoll = nowMs();
     const int gen = m_generation;
-    const qint64 since = nowMs() / 1000 - (CoverMinutes + 5) * 60;
-    QNetworkReply *reply = getOhlc(1, since);
+    const int interval = m_interval;
+    const qint64 since = pollSinceSecs(interval, m_visibleCount, nowMs() / 1000);
+    QNetworkReply *reply = getOhlc(interval, since);
     connect(reply, &QNetworkReply::finished, this, [this, reply, gen]() {
         reply->deleteLater();
         if (gen != m_generation || m_active) return;
@@ -290,10 +293,7 @@ void PriceFeed::poll()
             setStatus(QStringLiteral("offline"), err);
             return;
         }
-        for (const Candle &c : candles) {
-            m_cover.upsert(c);
-            if (m_interval == 1) m_series.upsert(c);
-        }
+        for (const Candle &c : candles) m_series.upsert(c);
         setPrice(candles.last().c);
         markCandlesDirty();
         setStatus(m_coverVisible ? QStringLiteral("polling") : QStringLiteral("paused"));

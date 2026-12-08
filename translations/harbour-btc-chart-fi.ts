@@ -27,12 +27,7 @@
 <context>
     <name>CoverPage</name>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="39"/>
-        <source>15 min</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/cover/CoverPage.qml" line="64"/>
+        <location filename="../qml/cover/CoverPage.qml" line="65"/>
         <source>Offline</source>
         <translation type="unfinished"></translation>
     </message>
@@ -93,7 +88,7 @@
 <context>
     <name>PriceFeed</name>
     <message>
-        <location filename="../src/pricefeed.cpp" line="42"/>
+        <location filename="../src/pricefeed.cpp" line="41"/>
         <source>No data from Kraken</source>
         <translation type="unfinished"></translation>
     </message>

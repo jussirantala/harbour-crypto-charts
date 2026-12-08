@@ -3,6 +3,7 @@
 #include <QtTest>
 
 #include "../src/kraken.h"
+#include "../src/pricefeed.h"
 
 class TestKraken : public QObject
 {
@@ -97,6 +98,26 @@ private slots:
         QCOMPARE(v.size(), 2);
         QCOMPARE(v.first().toMap().value("t").toDouble(), 300.0);
         QCOMPARE(s.toVariant().size(), 3);
+    }
+
+    // Cover mode: while the cover is visible and the app is inactive, the feed polls
+    // Kraken's REST API for the app's interval and candle count every 5 minutes into
+    // the same series the chart shows.
+    void coverPoll()
+    {
+        // int() so the constant is read by value: QCOMPARE would otherwise odr-use it
+        // and the test binary does not link pricefeed.cpp.
+        QCOMPARE(int(PriceFeed::PollMs), 5 * 60 * 1000);
+
+        const qint64 now = 1796427600;
+        QCOMPARE(PriceFeed::pollSinceSecs(5, 60, now), now - 65 * 5 * 60);   // 60 + 5 slack
+        QCOMPARE(PriceFeed::pollSinceSecs(1, 15, now), now - 20 * 60);
+        QCOMPARE(PriceFeed::pollSinceSecs(1440, 240, now), now - 245 * 1440 * 60);
+
+        // The largest window (visibleCount 240 of 1-day candles) must stay within the
+        // 720 candles Kraken's OHLC endpoint returns per request.
+        const qint64 windowSecs = now - PriceFeed::pollSinceSecs(1440, 240, now);
+        QVERIFY(windowSecs / (1440 * 60) <= 720);
     }
 };
 

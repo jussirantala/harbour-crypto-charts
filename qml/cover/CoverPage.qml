@@ -3,12 +3,13 @@ import Sailfish.Silica 1.0
 import "../components"
 import "../js/format.js" as F
 
-// Last 15 one-minute candles; the feed polls Kraken's REST API every 60 s while
-// this cover is visible and the app is in the background.
+// The same candles as the app's chart: the interval and count selected in the app,
+// kept up to date by a REST poll every 5 min while this cover is visible and the
+// app is in the background.
 CoverBackground {
     id: cover
 
-    readonly property var bars: feed.coverCandles
+    readonly property var bars: feed.candles
     readonly property real change: F.seriesChange(bars)
 
     Binding {
@@ -36,7 +37,7 @@ CoverBackground {
             color: Theme.highlightColor
         }
         Label {
-            text: isNaN(cover.change) ? " " : F.pct(cover.change) + "  " + qsTr("15 min")
+            text: isNaN(cover.change) ? " " : F.pct(cover.change) + "  " + F.intervalLabel(feed.visibleCount * feed.interval)
             font.pixelSize: Theme.fontSizeExtraSmall
             color: isNaN(cover.change) ? Theme.secondaryColor : cover.change >= 0 ? "#26a69a" : "#ef5350"
         }
