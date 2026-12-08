@@ -23,8 +23,8 @@ The device's Qt WebSockets is 5.5: no `QWebSocket::open(QNetworkRequest)`.
 
 ## Tests
 
-- `node --test "tests/*.test.js"`: QML helpers in `qml/js/format.js`.
-- `tests/tst_kraken.cpp` (QtTest, QtCore only): Kraken parsing and `CandleSeries`.
+- `node --test "tests/*.test.js"`: QML helpers in `qml/js/format.js` and `qml/js/pairs.js` (pair search).
+- `tests/tst_kraken.cpp` (QtTest, QtCore only): Kraken and AssetPairs parsing, pair settings, error detection, staleness and `CandleSeries`.
 - The pre-commit hook (`git config core.hooksPath .githooks`) runs both; the C++ tests
   are skipped where QtTest is missing (the phone). CI runs everything.
 

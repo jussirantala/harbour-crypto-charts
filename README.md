@@ -7,6 +7,10 @@ for Sailfish OS, from its public market data API. No account or API key.
 
 - **Live while open:** price, 24 h change, high and low, and candles stream over Kraken's
   WebSocket API.
+- **Any Kraken pair:** tap the title (or pull down, "Select pair") to search all online
+  currency pairs by base, quote or `BASE/QUOTE`, with a quote currency filter. Starts on
+  BTC/USD; the pair, time frame and candle count are remembered. The pair list is cached and
+  refreshed daily, and when Kraken rejects the selected pair.
 - **Time frames:** 1 min, 5 min, 15 min, 1 h, 4 h and 1 day, with 15 to 240 candles shown.
 - **Cover:** the last 15 one-minute candles. When the app is in the background it polls
   Kraken's REST API once a minute instead of keeping a WebSocket open.
@@ -42,8 +46,8 @@ does the same on a remote Docker host over SSH.
 ## Tests
 
 ```sh
-node --test "tests/*.test.js"                                     # QML formatting helpers
-cd tests && qmake && make && ./tst_kraken                        # Kraken parsing (QtCore only)
+node --test "tests/*.test.js"                                     # QML formatting and pair search helpers
+cd tests && qmake && make && ./tst_kraken                        # Kraken and pair list parsing (QtCore only)
 ```
 
 Enable the git hooks once per clone with `git config core.hooksPath .githooks`: the
