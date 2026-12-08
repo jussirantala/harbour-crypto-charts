@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=BTC Chart
+Name[fi]=BTC-kaavio
 Comment=Live BTC/USD candles from Kraken
 Icon=harbour-btc-chart
 Exec=harbour-btc-chart
