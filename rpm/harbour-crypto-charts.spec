@@ -1,9 +1,9 @@
-Name:       harbour-btc-chart
-Summary:    Live BTC/USD candles from Kraken
+Name:       harbour-crypto-charts
+Summary:    Crypto price charts from Kraken
 Version:    0.2.0
 Release:    1
 License:    PolyForm-Noncommercial-1.0.0
-URL:        https://github.com/jussirantala/harbour-btc-chart
+URL:        https://github.com/jussirantala/harbour-crypto-charts
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   qt5-qtwebsockets
@@ -17,7 +17,7 @@ BuildRequires:  qt5-qttools-linguist
 BuildRequires:  desktop-file-utils
 
 %description
-BTC/USD price and candlestick chart from Kraken's public market data API
+Price and candlestick charts for any Kraken trading pair from Kraken's public market data API
 (no API key). Live over a WebSocket while the app is open; the cover shows
 the same candles as the app, polled every five minutes. Not affiliated with
 Kraken.

@@ -10,7 +10,7 @@ import sys
 import zlib
 
 SIZES = [86, 108, 128, 172]
-NAME = "harbour-btc-chart"
+NAME = "harbour-crypto-charts"
 
 
 def png(path, w, h, rgba):

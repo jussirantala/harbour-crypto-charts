@@ -11,7 +11,7 @@
 set -euo pipefail
 
 SRC=$1 OUT=$2 TARGET=$3
-NAME=harbour-btc-chart
+NAME=harbour-crypto-charts
 SPEC=rpm/$NAME.spec
 
 rm -rf ~/build && mkdir -p ~/build && cp -a "$SRC/." ~/build/ && cd ~/build

@@ -1,9 +1,9 @@
-# BTC Chart
+# Crypto Charts
 
-Bitcoin price (BTC/USD) and candlestick chart for Sailfish OS, from
-[Kraken](https://www.kraken.com/)'s public market data API. No account or API key.
+Price and candlestick charts for any trading pair on [Kraken](https://www.kraken.com/),
+for Sailfish OS, from its public market data API. No account or API key.
 
-<img src="docs/screenshot.jpg" alt="BTC Chart main page" width="300">
+<img src="docs/screenshot.jpg" alt="Crypto Charts main page" width="300">
 
 - **Live while open:** price, 24 h change, high and low, and candles stream over Kraken's
   WebSocket API.
@@ -16,11 +16,11 @@ Not affiliated with Kraken. Not financial advice.
 ## Install
 
 Download the RPM for your phone (`aarch64` for most current devices, `armv7hl` for older
-32-bit ones) from the [latest release](https://github.com/jussirantala/harbour-btc-chart/releases/latest)
+32-bit ones) from the [latest release](https://github.com/jussirantala/harbour-crypto-charts/releases/latest)
 and install it, for example:
 
 ```sh
-devel-su pkcon install-local harbour-btc-chart-*.aarch64.rpm
+devel-su pkcon install-local harbour-crypto-charts-*.aarch64.rpm
 ```
 
 Needs Sailfish OS 4.6 or newer.

@@ -17,7 +17,7 @@ const char *const WsUrl = "wss://ws.kraken.com/v2";
 const int RequestTimeoutMs = 15 * 1000;
 const int WatchdogMs = 20 * 1000;      // Kraken sends a heartbeat every second while subscribed
 const int EmitThrottleMs = 250;        // at most 4 chart repaints per second
-const char *const UserAgent = "harbour-btc-chart/0.2 (Sailfish OS)";
+const char *const UserAgent = "harbour-crypto-charts/0.2 (Sailfish OS)";
 
 qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 } // namespace

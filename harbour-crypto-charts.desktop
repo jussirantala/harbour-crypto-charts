@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Crypto Charts
+Name[fi]=Kryptokaaviot
+Comment=Crypto price charts from Kraken
+Icon=harbour-crypto-charts
+Exec=harbour-crypto-charts
+X-Nemo-Application-Type=silica-qt5
+Categories=Finance;
+
+[X-Sailjail]
+Permissions=Internet
+OrganizationName=harbour-crypto-charts
+ApplicationName=harbour-crypto-charts

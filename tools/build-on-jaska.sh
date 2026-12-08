@@ -13,13 +13,13 @@ SFOS=${SFOS_VERSION:-5.2.0.15}
 ARCH=${ARCH:-aarch64}
 TARGET="SailfishOS-$SFOS-$ARCH"
 IMAGE="coderus/sailfishos-platform-sdk-$ARCH:$SFOS"
-REMOTE_DIR=build-harbour-btc-chart
+REMOTE_DIR=build-harbour-crypto-charts
 
 cd "$(dirname "$0")/.."
 mkdir -p output
 
 echo ">> sending sources to $HOST:$REMOTE_DIR"
-tar -czf - src qml icons tests tools rpm translations harbour-btc-chart.pro harbour-btc-chart.desktop \
+tar -czf - src qml icons tests tools rpm translations harbour-crypto-charts.pro harbour-crypto-charts.desktop \
     | ssh -o BatchMode=yes "$HOST" "rm -rf ~/$REMOTE_DIR && mkdir -p ~/$REMOTE_DIR/src-in ~/$REMOTE_DIR/out \
         && chmod 777 ~/$REMOTE_DIR/out && tar -xzf - -C ~/$REMOTE_DIR/src-in"
 
