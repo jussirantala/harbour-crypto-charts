@@ -12,8 +12,10 @@ for Sailfish OS, from its public market data API. No account or API key.
   BTC/USD; the pair, time frame and candle count are remembered. The pair list is cached and
   refreshed daily, and when Kraken rejects the selected pair.
 - **Time frames:** 1 min, 5 min, 15 min, 1 h, 4 h and 1 day, with 15 to 240 candles shown.
-- **Cover:** the last 15 one-minute candles. When the app is in the background it polls
-  Kraken's REST API once a minute instead of keeping a WebSocket open.
+- **Cover:** the same candles as the app (its time frame and candle count). When the app is
+  in the background it polls Kraken's REST API every 5 minutes instead of keeping a
+  WebSocket open.
+- **Crypto only:** fiat/fiat pairs such as EUR/USD are not listed.
 
 Not affiliated with Kraken. Not financial advice.
 
@@ -28,6 +30,9 @@ devel-su pkcon install-local harbour-crypto-charts-*.aarch64.rpm
 ```
 
 Needs Sailfish OS 4.6 or newer.
+
+Version 0.2.0 is a new package, `harbour-crypto-charts`. It does not replace the old
+`harbour-btc-chart` (0.1.x): uninstall that app yourself.
 
 ## Build
 
