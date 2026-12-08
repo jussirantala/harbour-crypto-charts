@@ -41,19 +41,23 @@ test("search is case-insensitive on base, quote and full pair", () => {
     assert.ok(symbols(P.filterPairs(pairs, "usdt", "")).includes("XRP/USDT"));
 });
 
-test("exact ticker matches come before prefix and substring matches", () => {
+test("base matches come before quote matches, prefixes and substrings", () => {
     assert.deepEqual(symbols(P.filterPairs(pairs, "eth", "")), ["ETH/EUR", "ETH/USD", "ETH/BTC", "ETHW/EUR"]);
     assert.deepEqual(symbols(P.filterPairs(pairs, "eur", "")),
-        ["AIXBT/EUR", "ETH/EUR", "ETHW/EUR", "EUR/USD", "BTC/EUR"]);
+        ["EUR/USD", "AIXBT/EUR", "ETH/EUR", "ETHW/EUR", "BTC/EUR"]);
     assert.deepEqual(symbols(P.filterPairs(pairs, "ai", "")), ["AIXBT/EUR"]);
     assert.deepEqual(symbols(P.filterPairs(pairs, "bt", "")).slice(0, 3), ["BTC/EUR", "BTC/USD", "AIXBT/EUR"]);   // prefixes before substrings
 });
 
 test("legacy names find the modern ones", () => {
-    assert.deepEqual(symbols(P.filterPairs(pairs, "xbt", "")), ["ETH/BTC", "BTC/EUR", "BTC/USD", "AIXBT/EUR"]);
+    assert.deepEqual(symbols(P.filterPairs(pairs, "xbt", "")), ["BTC/EUR", "BTC/USD", "ETH/BTC", "AIXBT/EUR"]);
     assert.deepEqual(symbols(P.filterPairs(pairs, "xdg", "")), ["DOGE/USD"]);
     assert.deepEqual(symbols(P.filterPairs(pairs, "xbt/usd", "")), ["BTC/USD"]);
     assert.deepEqual(symbols(P.filterPairs(pairs, "btc", "USD")), ["BTC/USD"]);
+});
+
+test("typing a base lists its pairs before pairs quoted in it", () => {
+    assert.deepEqual(symbols(P.filterPairs(pairs, "btc", "")), ["BTC/EUR", "BTC/USD", "ETH/BTC"]);
 });
 
 test("no match gives an empty list, missing input is tolerated", () => {

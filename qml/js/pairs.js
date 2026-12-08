@@ -4,8 +4,8 @@
 
 // Pairs matching `query` (case-insensitive substring of base, quote, "BASE/QUOTE" or the
 // legacy name, so "xbt" finds BTC and "xdg" finds DOGE) and, when `quote` is not empty, that
-// quote currency. Exact ticker matches come first, then base prefixes, then the rest, each
-// group in the input order.
+// quote currency. Full symbol or base matches come first,
+// then quote matches, base prefixes and the rest, each group in the input order.
 function filterPairs(pairs, query, quote) {
     var q = (query || "").trim().toLowerCase()
     var out = []
@@ -28,17 +28,20 @@ function filterPairs(pairs, query, quote) {
     return out.map(function (e) { return e.p })
 }
 
-// -1: no match, 0: exact ticker (or full pair), 1: base starts with the query, 2: contains it
+// -1: no match, 0: full pair or base ticker (also legacy XBT/XDG), 1: quote ticker,
+// 2: base starts with the query, 3: contains it
 function matchRank(p, q) {
     var base = p.base.toLowerCase(), quote = p.quote.toLowerCase()
     var symbol = p.symbol.toLowerCase(), legacy = (p.legacy || "").toLowerCase()
     var legacyBase = legacy.split("/")[0], legacyQuote = legacy.split("/")[1] || ""
-    if (q === base || q === quote || q === symbol || q === legacyBase || q === legacyQuote || q === legacy)
+    if (q === base || q === symbol || q === legacyBase || q === legacy)
         return 0
-    if (base.indexOf(q) === 0 || legacyBase.indexOf(q) === 0)
+    if (q === quote || q === legacyQuote)
         return 1
-    if (symbol.indexOf(q) >= 0 || legacy.indexOf(q) >= 0)
+    if (base.indexOf(q) === 0 || legacyBase.indexOf(q) === 0)
         return 2
+    if (symbol.indexOf(q) >= 0 || legacy.indexOf(q) >= 0)
+        return 3
     return -1
 }
 
