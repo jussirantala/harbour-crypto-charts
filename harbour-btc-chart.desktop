@@ -5,6 +5,7 @@ Name[fi]=BTC-kaavio
 Comment=Live BTC/USD candles from Kraken
 Icon=harbour-btc-chart
 Exec=harbour-btc-chart
+X-Nemo-Application-Type=silica-qt5
 Categories=Finance;
 
 [X-Sailjail]
