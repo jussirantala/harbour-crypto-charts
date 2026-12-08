@@ -123,6 +123,29 @@ private slots:
         QVERIFY(Kraken::parseAssetPairs("nope", &err).isEmpty());
     }
 
+    void fiatPairsAreDropped()
+    {
+        for (const char *w : {"EUR/USD", "AUD/JPY", "USD/AED", "GBP/USD", "USD/CAD", "ZUSD/ZEUR", "EUR/XOF"})
+            QVERIFY2(Kraken::isFiatPair(QString::fromLatin1(w)), w);
+        // crypto/fiat, crypto/crypto, stablecoins, PAXG and Z-named coins stay
+        for (const char *w : {"XBT/USD", "ETH/XBT", "USDT/EUR", "USDC/USD", "PAXG/USD", "ZRX/USD", "ZK/EUR",
+                              "ZRO/USD", "USD/USDT", "XBT"})
+            QVERIFY2(!Kraken::isFiatPair(QString::fromLatin1(w)), w);
+
+        const QByteArray body =
+            "{\"error\":[],\"result\":{"
+            "\"ZEURZUSD\":{\"altname\":\"EURUSD\",\"wsname\":\"EUR/USD\",\"pair_decimals\":5,\"status\":\"online\"},"
+            "\"ZUSDZCAD\":{\"altname\":\"USDCAD\",\"wsname\":\"USD/CAD\",\"pair_decimals\":5,\"status\":\"online\"},"
+            "\"USDTEUR\":{\"altname\":\"USDTEUR\",\"wsname\":\"USDT/EUR\",\"pair_decimals\":4,\"status\":\"online\"},"
+            "\"ZRXUSD\":{\"altname\":\"ZRXUSD\",\"wsname\":\"ZRX/USD\",\"pair_decimals\":5,\"status\":\"online\"},"
+            "\"PAXGUSD\":{\"altname\":\"PAXGUSD\",\"wsname\":\"PAXG/USD\",\"pair_decimals\":2,\"status\":\"online\"}"
+            "}}";
+        const QVector<PairInfo> p = Kraken::parseAssetPairs(body);
+        QStringList symbols;
+        for (const PairInfo &x : p) symbols << x.symbol;
+        QCOMPARE(symbols, (QStringList{"PAXG/USD", "USDT/EUR", "ZRX/USD"}));
+    }
+
     void pairsCacheRoundTrip()
     {
         const QVector<PairInfo> in{Kraken::defaultPair()};
@@ -199,6 +222,52 @@ private slots:
         QVERIFY(Kraken::pairsRefreshAllowed(0, now));
         QVERIFY(!Kraken::pairsRefreshAllowed(now - 4 * 60 * 1000, now));
         QVERIFY(Kraken::pairsRefreshAllowed(now - 5 * 60 * 1000, now));
+    }
+
+    void rejectedPairRecheckIsDeferred()
+    {
+        const qint64 now = 1796427600000LL;
+        QCOMPARE(Kraken::pairsRefreshDelayMs(0, now), qint64(0));                  // never tried
+        QCOMPARE(Kraken::pairsRefreshDelayMs(now - 60 * 1000, now), qint64(4 * 60 * 1000));
+        QCOMPARE(Kraken::pairsRefreshDelayMs(now - 5 * 60 * 1000, now), qint64(0));
+        QCOMPARE(Kraken::pairsRefreshDelayMs(now + 1000, now), qint64(0));         // clock went backwards
+    }
+
+    void reconcileSelectedPair()
+    {
+        auto pair = [](const char *rest, const char *symbol, int decimals) {
+            PairInfo p;
+            p.rest = QString::fromLatin1(rest);
+            p.symbol = QString::fromLatin1(symbol);
+            p.decimals = decimals;
+            return p;
+        };
+        const QVector<PairInfo> list = {pair("ETHEUR", "ETH/EUR", 2), pair("XBTUSD", "BTC/USD", 1)};
+
+        PairReconcile r = Kraken::reconcilePair(list, pair("ETHEUR", "ETH/EUR", 2));
+        QCOMPARE(r.action, PairReconcile::Keep);
+
+        r = Kraken::reconcilePair(list, pair("ETHEUR", "ETH/EUR", 4));          // decimals changed
+        QCOMPARE(r.action, PairReconcile::Update);
+        QCOMPARE(r.pair.decimals, 2);
+        QVERIFY(!r.restChanged);
+
+        r = Kraken::reconcilePair(list, pair("XETHZEUR", "ETH/EUR", 2));        // REST name changed
+        QCOMPARE(r.action, PairReconcile::Update);
+        QCOMPARE(r.pair.rest, QStringLiteral("ETHEUR"));
+        QVERIFY(r.restChanged);
+
+        r = Kraken::reconcilePair(list, pair("OLDUSD", "OLD/USD", 2));          // gone: default pair
+        QCOMPARE(r.action, PairReconcile::Fallback);
+        QCOMPARE(r.pair.symbol, QStringLiteral("BTC/USD"));
+
+        // first start without settings: the default pair, even when the list lacks it
+        QTemporaryDir dir;
+        QSettings empty(dir.path() + QStringLiteral("/none.ini"), QSettings::IniFormat);
+        const PairInfo start = Kraken::loadPair(empty);
+        QCOMPARE(start.symbol, QStringLiteral("BTC/USD"));
+        QCOMPARE(Kraken::reconcilePair({pair("ETHEUR", "ETH/EUR", 2)}, start).action, PairReconcile::Keep);
+        QCOMPARE(Kraken::reconcilePair(list, start).action, PairReconcile::Keep);
     }
 
     void series()

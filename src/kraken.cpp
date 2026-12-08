@@ -157,6 +157,7 @@ QVector<PairInfo> parseAssetPairs(const QByteArray &body, QString *error)
         p.legacy = e.value(QStringLiteral("wsname")).toString();
         p.rest = e.value(QStringLiteral("altname")).toString();
         if (p.rest.isEmpty() || p.legacy.count(QLatin1Char('/')) != 1) continue;
+        if (isFiatPair(p.legacy)) continue;
         p.symbol = wsSymbol(p.legacy);
         p.decimals = qBound(0, e.value(QStringLiteral("pair_decimals")).toInt(2), 12);
         if (seen.contains(p.symbol)) continue;
@@ -234,6 +235,50 @@ bool isUnsupportedPairAck(const QJsonObject &m)
         && m.contains(QStringLiteral("success")) && !m.value(QStringLiteral("success")).toBool(true)
         && m.value(QStringLiteral("error")).toString().contains(QLatin1String("Currency pair not supported"),
                                                                 Qt::CaseInsensitive);
+}
+
+bool isFiatPair(const QString &wsname)
+{
+    // AssetPairs has no fiat flag, and the Z prefix is unreliable (ZRX, ZK and ZRO are crypto),
+    // so compare against a fixed list of the fiat currencies Kraken offers.
+    static const QSet<QString> fiat = {
+        QStringLiteral("USD"), QStringLiteral("EUR"), QStringLiteral("GBP"), QStringLiteral("JPY"),
+        QStringLiteral("CAD"), QStringLiteral("CHF"), QStringLiteral("AUD"), QStringLiteral("AED"),
+        QStringLiteral("ARS"), QStringLiteral("CLP"), QStringLiteral("COP"), QStringLiteral("DKK"),
+        QStringLiteral("GEL"), QStringLiteral("GHS"), QStringLiteral("LKR"), QStringLiteral("MXN"),
+        QStringLiteral("PLN"), QStringLiteral("SEK"), QStringLiteral("UGX"), QStringLiteral("VND"),
+        QStringLiteral("XOF")};
+    const QStringList parts = wsname.split(QLatin1Char('/'));
+    if (parts.size() != 2) return false;
+    for (QString part : parts) {
+        // legacy four-letter names: ZUSD, ZEUR
+        if (part.size() == 4 && part.startsWith(QLatin1Char('Z'))) part.remove(0, 1);
+        if (!fiat.contains(part)) return false;
+    }
+    return true;
+}
+
+PairReconcile reconcilePair(const QVector<PairInfo> &list, const PairInfo &current)
+{
+    PairReconcile r;
+    for (const PairInfo &p : list) {
+        if (p.symbol != current.symbol) continue;
+        if (p.rest != current.rest || p.decimals != current.decimals) {
+            r.action = PairReconcile::Update;
+            r.pair = p;
+            r.restChanged = p.rest != current.rest;
+        }
+        return r;
+    }
+    if (current.symbol == defaultPair().symbol) return r;
+    r.action = PairReconcile::Fallback;
+    r.pair = defaultPair();
+    return r;
+}
+
+qint64 pairsRefreshDelayMs(qint64 lastAttemptMs, qint64 nowMs)
+{
+    return pairsRefreshAllowed(lastAttemptMs, nowMs) ? 0 : PairsRefreshGapMs - (nowMs - lastAttemptMs);
 }
 
 bool pairsStale(qint64 savedMs, qint64 nowMs)
