@@ -1,6 +1,6 @@
 Name:       harbour-btc-chart
 Summary:    Live BTC/USD candles from Kraken
-Version:    0.1.0
+Version:    0.2.0
 Release:    1
 License:    PolyForm-Noncommercial-1.0.0
 URL:        https://github.com/jussirantala/harbour-btc-chart
