@@ -1,6 +1,6 @@
 Name:       harbour-crypto-charts
 Summary:    Crypto price charts from Kraken
-Version:    0.2.0
+Version:    0.2.1
 Release:    1
 License:    PolyForm-Noncommercial-1.0.0
 URL:        https://github.com/jussirantala/harbour-crypto-charts
