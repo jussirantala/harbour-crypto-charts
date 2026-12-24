@@ -31,7 +31,7 @@ devel-su pkcon install-local harbour-crypto-charts-*.aarch64.rpm
 Needs Sailfish OS 4.6 or newer.
 
 Version 0.2.0 is a new package, `harbour-crypto-charts`. It does not replace the old
-`harbour-btc-chart` (0.1.x): uninstall that app yourself.
+`harbour-btcfish` (0.1.x, or `harbour-btc-chart` if you have a development build): uninstall that app yourself.
 
 ## Build
 
