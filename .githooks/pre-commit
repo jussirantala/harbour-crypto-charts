@@ -1,8 +1,8 @@
 #!/bin/sh
 # Runs the tests before every commit; a failure blocks the commit.
 #  - JavaScript tests (node --test) for the QML helpers
-#  - C++ unit tests (QtTest) when qmake and the QtTest headers are available; on the
-#    phone they are not, so these are skipped there (CI and tools/build-on-jaska.sh run them)
+#  - C++ unit tests (QtTest) when qmake and the QtTest headers are available, otherwise
+#    skipped (CI and tools/build-on-jaska.sh run them)
 #  - syntax check of the shell scripts
 # Tests run on the working tree, not only on the staged changes.
 # Install once per clone:  git config core.hooksPath .githooks

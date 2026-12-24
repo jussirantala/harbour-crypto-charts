@@ -4,6 +4,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <time.h>
+
 #include "../src/kraken.h"
 #include "../src/pricefeed.h"
 
@@ -45,6 +47,18 @@ private slots:
         QCOMPARE(Kraken::parseIsoUtc(QStringLiteral("2026-12-04T23:31:00.000000000Z")),
                  qint64(1796427060) * 1000);
         QCOMPARE(Kraken::parseIsoUtc(QStringLiteral("garbage")), qint64(-1));
+    }
+
+    // 03:30 UTC on 2027-03-28 is inside Finland's skipped local hour (03:00-04:00)
+    void isoUtcInLocalDstGap()
+    {
+        const QByteArray oldTz = qgetenv("TZ");
+        qputenv("TZ", "Europe/Helsinki");
+        tzset();
+        QCOMPARE(Kraken::parseIsoUtc(QStringLiteral("2027-03-28T03:30:00.000000000Z")),
+                 qint64(1806204600) * 1000);
+        if (oldTz.isNull()) qunsetenv("TZ"); else qputenv("TZ", oldTz);
+        tzset();
     }
 
     void wsCandleAndTicker()
