@@ -5,11 +5,11 @@
 #   tools/build-on-jaska.sh            # host "jaska" from ~/.ssh/config
 #   BUILD_HOST=jaskavpn tools/build-on-jaska.sh
 #
-# Env: BUILD_HOST (jaska), SFOS_VERSION (5.2.0.15), ARCH (aarch64), SKIP_TESTS=1
+# Env: BUILD_HOST (jaska), SFOS_VERSION (4.6.0.13, as CI), ARCH (aarch64), SKIP_TESTS=1
 set -e
 
 HOST=${BUILD_HOST:-jaska}
-SFOS=${SFOS_VERSION:-5.2.0.15}
+SFOS=${SFOS_VERSION:-4.6.0.13}
 ARCH=${ARCH:-aarch64}
 TARGET="SailfishOS-$SFOS-$ARCH"
 IMAGE="coderus/sailfishos-platform-sdk-$ARCH:$SFOS"
