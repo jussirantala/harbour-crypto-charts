@@ -10,8 +10,8 @@
 int main(int argc, char *argv[])
 {
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
+    PriceFeed feed;   // outlives the view, which has it as a context property
     QScopedPointer<QQuickView> view(SailfishApp::createView());
-    PriceFeed feed;
     view->rootContext()->setContextProperty(QStringLiteral("feed"), &feed);
     view->setSource(SailfishApp::pathToMainQml());
     view->show();
