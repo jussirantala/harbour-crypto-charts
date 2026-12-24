@@ -65,9 +65,10 @@ QVector<Candle> parseRestOhlc(const QByteArray &body, QString *error)
 qint64 parseIsoUtc(const QString &s)
 {
     if (s.size() < 19) return -1;
-    QDateTime dt = QDateTime::fromString(s.left(19), Qt::ISODate);
+    // built as UTC directly: parsing local time first fails inside a DST gap
+    const QDateTime dt(QDate::fromString(s.left(10), Qt::ISODate),
+                       QTime::fromString(s.mid(11, 8), Qt::ISODate), Qt::UTC);
     if (!dt.isValid()) return -1;
-    dt.setTimeSpec(Qt::UTC);
     return dt.toMSecsSinceEpoch();
 }
 
